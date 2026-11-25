@@ -36,6 +36,44 @@ Les erreurs sont traitées correctement:
 
 FAIT    Votre gestion de thread est correcte: pas d'impasse, protection contre l'accès simultané.
 
+
+
+
+
+V2 :
+
+CONTACT :       CLEMENT
+    Save liste des contacts en local
+
+
+PSEUDO :        CLEMENT
+    Changement du pseudo durant connexion
+    Les autres sont informés en cas de cgt de pseudo
+
+
+MESSAGE :       RAYMOND
+    Création chat avec un User précis
+    Intégrité du msg
+
+
+BDD MESSAGE :
+    Sauvegarde historique msg
+    Affichage historique si messages déjà existant
+    Créer un ID
+    Horodatage
+
+
+INTERFACE :
+    Faudrait commencer en vrai
+
+
+
+
+RENDU FIN JANVIER EN MÊME TEMPS QUE LE CODE :
+    Diagramme d'utilisation
+    Diagramme de classe
+    Diagramme de séquence
+    Faut les pertinents, sinon pas obligé.
 -->
 ## ChatSystem
 Le système de messagerie décentralisé, nous en sommes à la prise de contact.<br>
