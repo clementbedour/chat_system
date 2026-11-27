@@ -4,7 +4,7 @@ import java.util.*;
 public class ContactList {
 
     public interface Observer {
-        void newContactAdded(Contact contact);
+        void newContactAdded(Contact contact,int new_or_change);
         default void contactRemoved(String pseudo) {}
     }
 
@@ -36,8 +36,9 @@ public class ContactList {
         }
     }
 
-
-    public synchronized void addUser(String pseudo) throws ContactAlreadyExists {
+    //if new_or_change = 0 alors new user
+    //if new_or_change = 1 alors change pseudo user
+    public synchronized void addUser(String pseudo,int new_or_change) throws ContactAlreadyExists {
         // On vérifie d'abord si ce pseudo est déjà dans notre mémoire globale
         if (pseudos.contains(pseudo)) {
             throw new ContactAlreadyExists(pseudo);
@@ -48,16 +49,24 @@ public class ContactList {
 
         Contact contact = new Contact(pseudo);
         for (Observer obs : this.observers) {
-            obs.newContactAdded(contact);
+            obs.newContactAdded(contact,new_or_change);
         }
     }
-    //verification if an user present in a list
+    //verification if user present in a list
     public synchronized boolean hasUserName(String pseudo){
         return(pseudos.contains(pseudo));
     }
 
     public synchronized HashSet<String> getAllPseudos(){
         return new HashSet<>(this.pseudos);
+    }
+
+    public synchronized void changement_UserName(String pseudo, String new_pseudo) throws ContactAlreadyExists {
+        if (hasUserName(new_pseudo)) {
+            throw new ContactAlreadyExists("Le pseudo  est déjà utilisé" + new_pseudo);
+        }
+        removeUser(pseudo);
+        addUser(new_pseudo,1);
     }
 
     //juste pour les tests

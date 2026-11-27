@@ -6,6 +6,7 @@ import chatsystem.network.UDPMessage;
 import chatsystem.network.UDPSender;
 import chatsystem.ui.View;
 
+import java.io.IOException;
 import java.net.InetAddress;
 import java.net.NetworkInterface;
 import java.net.SocketException;
@@ -20,6 +21,7 @@ public class Controller {
     private static boolean pseudo_taken = false; //bool pour dire si pseudo deja pris ou pas
     private static String myPseudo = "";
     private static final Set<String> activeUsers = Collections.synchronizedSet(new HashSet<>()); //liste tmp pour user connecté
+    private static final int PORT = 1789;
 
     //prise de contact (savoir si on est seul ou pas)
     public static void handleContactDiscoveryMessage(UDPMessage message) {
@@ -41,7 +43,7 @@ public class Controller {
             System.out.println("Connecté avec : " + senderAddr + " : " + otherpseudo);
 
             try {
-                pseudos.addUser(otherpseudo);
+                pseudos.addUser(otherpseudo,0);
                 System.out.println("Création de l'utilisateur : " + otherpseudo);
             } catch (ContactAlreadyExists e) {
                 System.err.println(e.getMessage());
@@ -57,7 +59,7 @@ public class Controller {
         else if (received.equals("ping")) {
             if (!myPseudo.isEmpty()) {
                 try {
-                    UDPSender.send(senderAddr, 1789, "pong:" + myPseudo);
+                    UDPSender.send(senderAddr, PORT, "pong:" + myPseudo);
                 } catch (Exception e) {
                     System.err.println(e.getMessage());
                 }
@@ -68,12 +70,29 @@ public class Controller {
             String alivePseudo = received.split(":")[1];
             activeUsers.add(alivePseudo);
         }
+
+        //changement de pseudo
+        else if (received.startsWith("change_pseudo:")) {
+            String[] parts = received.split(":");
+            if (parts.length == 3) {
+                String oldPseudo = parts[1];
+                String newPseudo = parts[2];
+                try {
+                    pseudos.changement_UserName(oldPseudo, newPseudo);
+                    activeUsers.remove(oldPseudo);
+                    activeUsers.add(newPseudo);
+                    System.out.println(oldPseudo + " a changé son pseudo en : " + newPseudo);
+                } catch (ContactAlreadyExists e) {
+                    System.err.println(e.getMessage());
+                }
+            }
+        }
         //new user
         else {
             //si new user avec mon pseudo
             if (!myPseudo.isEmpty() && received.equals(myPseudo)) {
                 try {
-                    UDPSender.send(senderAddr, 1789, "pseudo_already_exists:" + myPseudo);
+                    UDPSender.send(senderAddr, PORT, "pseudo_already_exists:" + myPseudo);
                 } catch (Exception e) {
                     System.err.println(e.getMessage());
                 }
@@ -81,13 +100,13 @@ public class Controller {
             }
 
             try {
-                pseudos.addUser(received);
+                pseudos.addUser(received,0);
                 activeUsers.add(received);
                 System.out.println("Créé : " + received);
 
                 if (!myPseudo.isEmpty()) {
                     String name = "serveur_connection_ok:" + myPseudo;
-                    UDPSender.send(senderAddr, 1789, name);
+                    UDPSender.send(senderAddr, PORT, name);
                 }
             } catch (ContactAlreadyExists e) {
                 System.err.println(e.getMessage());
@@ -105,7 +124,7 @@ public class Controller {
 
         //broadcast pour prise de contact
         InetAddress senderAddress = InetAddress.getByName("255.255.255.255");
-        UDPSender.send(senderAddress, 1789, name);
+        UDPSender.send(senderAddress, PORT, name);
 
         //timeout de 3 secondes pour si aucune réponse (personne de co)
         Thread.sleep(3000);
@@ -127,7 +146,7 @@ public class Controller {
 
         //valide le name
         myPseudo = name;
-        contacts.addUser(myPseudo);
+        contacts.addUser(myPseudo,0);
 
         // lance la vérification de présence toutes les 5 secondes
         startPresenceTimer();
@@ -143,7 +162,7 @@ public class Controller {
 
                     activeUsers.clear();
                     InetAddress broadcastAddress = InetAddress.getByName("255.255.255.255");
-                    UDPSender.send(broadcastAddress, 1789, "ping");
+                    UDPSender.send(broadcastAddress, PORT, "ping");
 
                     //on attend les réponses
                     Thread.sleep(2000);
@@ -184,4 +203,47 @@ public class Controller {
             return false;
         }
     }
+
+    /*    Changement du pseudo durant connexion
+        Verif si existe,
+        Demande aux autres de le bloquer
+        Si ok pour tous alors go
+        envoie message aux autres comme quoi changement effectif
+        modif data base*/
+    public static synchronized void change_UserName(String new_pseudo) {
+
+        //new_pseudo vide ou null
+        if (new_pseudo == null || new_pseudo.isEmpty()) {
+            System.out.println("Changement de pseudo invalide (vide ou null)");
+            return;
+        }
+
+        //new_pseudo identique
+        if (myPseudo.equals(new_pseudo)) {
+            System.out.println("Changement de pseudo annulé : même pseudo");
+            return;
+        }
+
+        ContactList pseudos = ContactList.getInstance();
+
+        //new_pseudo déjà pris
+        if (pseudos.hasUserName(new_pseudo)) {
+            System.out.println("Pseudo déjà pris : " + new_pseudo);
+            return;
+        }
+
+        //new_pseudo libre
+        try {
+            UDPSender.sendBroadcast(PORT, "change_pseudo:" + myPseudo + ":" + new_pseudo);
+            pseudos.changement_UserName(myPseudo, new_pseudo);
+            myPseudo = new_pseudo;
+            System.out.println("Pseudo changé avec succès en : " + myPseudo);
+        } catch (ContactAlreadyExists e) {
+            System.err.println("Erreur changement de pseudo : " + e.getMessage());
+        } catch (IOException e) {
+            System.err.println("Erreur réseau lors de l'envoi du changement de pseudo : " + e.getMessage());
+        }
+    }
+    //faire le test
+    //verifi si assez rapide pour pas de concurrence
 }
