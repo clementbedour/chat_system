@@ -19,10 +19,19 @@ public class View  implements ContactList.Observer {
         System.out.println("\n");
     }
 
+    //if new_or_change = 0 alors new user
+    //if new_or_change = 1 alors change pseudo u
     @Override
-    public void newContactAdded(Contact contact) {
-        System.out.println("-----------------------------------------------------------------");
-        System.out.println("[VUE] New User : " + contact.pseudo());
-        displayContactList();
+    public void newContactAdded(Contact contact,int new_or_change) {
+        if (new_or_change == 0){
+            System.out.println("-----------------------------------------------------------------");
+            System.out.println("[VUE] New User : " + contact.pseudo());
+            displayContactList();
+        }
+        else if (new_or_change == 1 ){
+            System.out.println("-----------------------------------------------------------------");
+            System.out.println("[VUE] Changement of pseudo : " + contact.pseudo());
+            displayContactList();
+        }
     }
 }
