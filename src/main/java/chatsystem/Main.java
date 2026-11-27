@@ -24,5 +24,9 @@ public class Main {
 
         //lance prise de contact
         Controller.connecter(args[0]);
+
+        System.out.println("Changement de pseudo :");
+        Controller.change_UserName("Clement");
+
     }
 }
