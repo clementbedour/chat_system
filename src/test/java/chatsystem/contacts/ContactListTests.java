@@ -17,12 +17,12 @@ public class ContactListTests {
         ContactList contacts = ContactList.getInstance();
 
         assert !contacts.hasUserName("Alice");
-        contacts.addUser("Alice");
+        contacts.addUser("Alice",0);
         assert contacts.hasUserName("Alice");
         assert !contacts.hasUserName("Bob");
 
         assert !contacts.hasUserName("Bob");
-        contacts.addUser("Bob");
+        contacts.addUser("Bob",0);
         assert contacts.hasUserName("Bob");
         assert contacts.hasUserName("Alice");
     }
@@ -32,11 +32,11 @@ public class ContactListTests {
         ContactList contacts = ContactList.getInstance();
 
         assert !contacts.hasUserName("Alice");
-        contacts.addUser("Alice");
+        contacts.addUser("Alice",0);
         assert contacts.hasUserName("Alice");
 
         try {
-            contacts.addUser("Alice");
+            contacts.addUser("Alice",0);
             throw new RuntimeException("Expected ContactAlreadyExists exception");
         } catch (ContactAlreadyExists e) {
             // ok, expect a exception
@@ -47,8 +47,8 @@ public class ContactListTests {
     @Test
     void getAllPseudosTest() throws ContactAlreadyExists {
         ContactList contacts = ContactList.getInstance();
-        contacts.addUser("Alice");
-        contacts.addUser("Bob");
+        contacts.addUser("Alice",0);
+        contacts.addUser("Bob",0);
 
         assert contacts.getAllPseudos().size() == 2;
     }
@@ -58,13 +58,13 @@ public class ContactListTests {
         ContactList contacts = ContactList.getInstance();
         AtomicBoolean notified = new AtomicBoolean(false);
 
-        contacts.addObserver(contact -> {
+        contacts.addObserver((contact, new_or_change) -> {
             if (contact.pseudo().equals("Charlie")) {
                 notified.set(true);
             }
         });
 
-        contacts.addUser("Charlie");
+        contacts.addUser("Charlie",0);
         assert notified.get();
     }
 }
