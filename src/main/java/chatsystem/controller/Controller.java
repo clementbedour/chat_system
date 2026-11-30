@@ -244,6 +244,8 @@ public class Controller {
             System.err.println("Erreur réseau lors de l'envoi du changement de pseudo : " + e.getMessage());
         }
     }
-    //faire le test
-    //verifi si assez rapide pour pas de concurrence
+
+    public static void afficherContacts() {
+        View.displayContactList();
+    }
 }
