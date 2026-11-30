@@ -14,6 +14,7 @@ public class UDPServer extends Thread {
 
 
     private final DatagramSocket socket;
+    private volatile boolean running = true;
 
     //grave utile pour vérif pseudo/interface/...
     private final List<Observer> observers = new ArrayList<>();
@@ -30,6 +31,12 @@ public class UDPServer extends Thread {
         }
     }
 
+    public void stopServer() {
+        this.running = false; // condition de votre boucle while dans run()
+        if (this.socket != null && !this.socket.isClosed()) {
+            this.socket.close(); // débloque immédiatement socket.receive()
+        }
+    }
 
     @Override
     public void run() {
@@ -37,7 +44,7 @@ public class UDPServer extends Thread {
         byte[] buf = new byte[256];
 
         System.out.println("En attente de connexions...");
-        while (running) {
+        while (this.running) {
             try{
                 DatagramPacket inPacket = new DatagramPacket(buf, buf.length);
 
@@ -55,8 +62,12 @@ public class UDPServer extends Thread {
                         obs.handle(msg);
                     }
                 }
-        }
-        catch (IOException e) {
+            } catch(SocketException e) {
+                if (this.running) {
+                    e.printStackTrace(); // Vraie erreur réseau
+                }
+                // Si running == false, l'arrêt est volontaire (commande quit), on ignore
+            }catch (IOException e) {
                 System.err.println("Receive error: " + e.getMessage());
             }
         }
