@@ -76,37 +76,104 @@ RENDU FIN JANVIER EN MÊME TEMPS QUE LE CODE :
     Faut les pertinents, sinon pas obligé.
 -->
 ## ChatSystem
-Le système de messagerie décentralisé, nous en sommes à la prise de contact.<br>
-Lors d'une nouvelle connexion, nous faisons un boardcast sur le réseau pour identifier les autres et s'identifier.<br>
-Nous vérifions l'unicité des pseudos.<br>
-Nous mettons aussi la liste de contacts en ligne à jour.<br>
-<br>
-## Commande à executer
+
+> **Système de Clavardage Distribué, Interactif et Multi-Utilisateur en Temps Réel**  
+> Projet de Conception et Programmation Orientée Objet (COO / POO) — **INSA Toulouse (4e année Informatique et Réseaux)**
+---
+### 1. Présentation et Objectifs du Projet
+**ChatSystem** est une application de messagerie instantanée décentralisée développée en **Java**. Conçue pour répondre au Cahier des Exigences Utilisateur (v3.1) du cursus 4IR de l'INSA Toulouse, elle a pour mission de fournir un relais de communication fluide, léger et fiable permettant aux membres d'une équipe ou d'un organisme de collaborer efficacement en temps réel.
+
+#### Philosophie et Architecture Générale
+* **Fonctionnement décentralisé (Pair-à-Pair) :** Lorsque tous les utilisateurs sont connectés sur un même réseau local d'entreprise, le système fonctionne **sans serveur central**. Chaque poste exécute un *agent* autonome capable de découvrir les autres pairs et de communiquer directement avec eux *(une évolution vers une architecture 3-tiers est prévue par le cahier des charges pour les connexions distantes via Internet)*.
+* **Dynamicité du réseau :** L'application détecte et gère automatiquement les connexions et déconnexions subites des utilisateurs au fil de l'eau, sans interrompre les échanges en cours.
+* **Portabilité et légèreté :** Développé en Java pur avec gestion de dépendances Maven, l'agent est multi-plateforme (Linux, Windows, macOS) et respecte une empreinte mémoire et disque minimale.
+---
+
+### 2. Comment nous avons conçu le système
+
+Afin de garantir un code maintenable, évolutif et conforme aux bonnes pratiques de génie logiciel, le projet a été découpé en **packages spécialisés** séparant clairement les responsabilités.
+
+#### Mécanismes Clés Implémentés (Version 1)
+1. **Protocole de Découverte et d'Identification :**
+    * Lorsqu'un utilisateur lance l'application avec un pseudonyme, l'agent émet une requête en **broadcast UDP** sur le réseau local.
+    * Les agents déjà actifs répondent pour signaler leur présence et vérifier qu'aucun conflit de pseudonyme n'existe.
+2. **Maintien de Présence (Heartbeat / Ping-Pong) :**
+    * Un mécanisme périodique d'échange de paquets UDP permet de vérifier que les contacts enregistrés sont toujours joignables et de mettre à jour la liste des utilisateurs connectés en temps réel.
+3. **Gestion de la Concurrence (Multi-threading) :**
+    * L'écoute réseau et l'interface utilisateur s'exécutent dans des **threads distincts** afin de ne jamais bloquer l'application.
+    * Les accès à la liste partagée des contacts sont sécurisés (synchronisation / structures thread-safe) pour éviter toute corruption de données ou situation d'interblocage.
+4. **Gestion des Erreurs et Qualité de Code :**
+    * Les exceptions réseau et d'entrées/sorties sont explicitement capturées et traitées selon leur criticité (journalisation, avertissement utilisateur ou arrêt propre des threads).
+---
+### 4. Guide d'Installation et Commandes à Exécuter
+
+#### Prérequis
+Assurez-vous de disposer des outils suivants sur votre machine :
+* **Java Development Kit (JDK)** : version 21 ou supérieure (`java -version`).
+* **Apache Maven** : version 3.6 ou supérieure (`mvn -version`).
+* **Git** : pour cloner le dépôt.
+* Un réseau local (ou interface loopback) autorisant le trafic **UDP broadcast**.
+
+---
+
+#### Étape 1 : Récupérer le code source
+Placez-vous dans le répertoire de travail de votre choix et clonez le dépôt Git :
+
+```bash
+# Dépôt principal (organisation INSA 4IR)
+git clone https://github.com/insa-4ir-chatsystem/SC-ChatSytem-Bedour-Wang.git
+cd SC-ChatSytem-Bedour-Wang
+```
 
 
-Pour copier le repertoire il faudra copier le repertoire, soit avec <br>
-`git clone https://github.com/insa-4ir-chatsystem/SC-ChatSytem-Bedour-Wang`<br>
+*(Si vous n'avez pas les droits d'accès au dépôt ci-dessus, utilisez le dépôt miroir :*
+```bash
+git clone https://github.com/clementbedour/chat_system.git
+cd chat_system
+```
 
-soit avec ça si vous n'avez pas accés au précéommande à executerdent, mais c pareil<br>
-`git clone https://github.com/clementbedour/chat_system`<br>
+---
 
+#### Étape 2 : Nettoyer et Compiler le projet avec Maven
+Toutes les commandes Maven doivent être exécutées depuis la **racine du projet** (là où se situe le fichier `pom.xml`).
 
-Pour lancer les tests, vous devais être à la racine du projet, puis executer la commande :<br>
+```bash
+# Nettoyer les anciens fichiers compilés (dossier target/)
+mvn clean
 
-Pour effectuer les tests, et vérifier que vous êtes au bon endroit, vous pouvais faire :
-`mvn test`
+# Compiler l'ensemble des sources Java
+mvn compile
+```
+*(Pour information, la compilation génère les fichiers `.class` dans le répertoire `target/classes/`.)*
 
-Pour pouvoir executer le projet dans le fonctionnement classique, il faudra :<br><br>
-Être à la racine du projet<br><br>
-## Compiler avec Maven 
-Il faut faire :
-<br> `mvn compile`<br><br>
+---
 
-<!--Avoir compiler l'ensemble des fichiers présents grace à la commande<br><br>
-`javac chatsystem/network/*.java chatsystem/contacts/*.java chatsystem/controller/*.java chatsystem/ui/*.java chatsystem/*.java `<br><br>
--->
-Pour finir, lancer le programme avec votre nom en argument, ici ça sera Dupont :<br><br> `java -cp target/classes chatsystem.Main Dupont`<br><br>
+#### Étape 3 : Exécuter les tests unitaires
+Pour vérifier le bon fonctionnement des briques logicielles (contacts, réseau, protocole) et vous assurer que vous êtes au bon emplacement :
 
-Pendant la phase d'utilisation<br>
+```bash
+mvn test
+```
 
-Il se peut que les paquets UDP envoyés pour le ping-pong se perdent, ce qui provoque une déconnexion. Dans ce cas-là, on peut rencontrer un problème de désynchronisation entre les utilisateurs.<br><br>
+---
+
+#### Étape 4 : Lancer l'application
+Une fois le projet compilé, lancez le programme en passant le **pseudonyme** souhaité en argument (par exemple `Dupont`) :
+
+```bash
+java -cp target/classes chatsystem.Main Dupont
+```
+---
+
+### 5. Limitations Connues (V1)
+
+* **Sensibilité aux pertes de paquets UDP :** Le mécanisme actuel de maintien de présence (*ping-pong*) repose exclusivement sur UDP sans acquittement applicatif complexe. En cas de perte ponctuelle d'un datagramme sur un réseau encombré, un pair peut être considéré à tort comme déconnecté, provoquant une désynchronisation temporaire de la liste des contacts entre les utilisateurs. *Piste de correction : implémenter un compteur de tolérance (ex. 3 pings manqués consécutifs avant retrait de la liste).*
+* **Changement de pseudonyme :** En V1, le pseudonyme sert encore d'identifiant principal ; sa modification dynamique en cours de session sera prise en charge en V2 dès l'intégration de l'ID unique utilisateur.
+
+---
+
+### 6. Auteurs et Références
+
+* **Développeurs :** Clément Bedour & Raymond Wang — Étudiants 4IR, INSA Toulouse.
+* **Documents de référence :**
+    * *Cahier des Exigences Utilisateur (URD v3.1)* — Système de Clavardage Distribué (INSA Toulouse / Thales Alenia Space).
