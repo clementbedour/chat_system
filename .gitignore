@@ -1,45 +1,32 @@
-target/
-!.mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
+### Maven & Java ###
+**/target/
+*.class
+*.jar
+*.war
+*.ear
+*.log
+hs_err_pid*
 
 ### IntelliJ IDEA ###
-.idea/modules.xml
-.idea/vcs.xml
-.idea/jarRepositories.xml
-.idea/compiler.xml
-.idea/libraries/
-*.iws
+**/.idea/
 *.iml
+*.iws
 *.ipr
-*.idea
+out/
 
 ### Eclipse ###
 .apt_generated
 .classpath
 .factorypath
 .project
-.settings
+.settings/
 .springBeans
 .sts4-cache
-
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
-build/
-!**/src/main/**/build/
-!**/src/test/**/build/
 
 ### VS Code ###
 .vscode/
 
-### Mac OS ###
+### Système (macOS / Windows / Linux) ###
 .DS_Store
-
-
-
-### Java ###
-*.class
+Thumbs.db
+*~
