@@ -1,5 +1,6 @@
 package chatsystem.controller;
 
+import chatsystem.contacts.Contact;
 import chatsystem.contacts.ContactAlreadyExists;
 import chatsystem.contacts.ContactList;
 import chatsystem.network.UDPMessage;
@@ -10,6 +11,7 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.net.NetworkInterface;
 import java.net.SocketException;
+import java.net.UnknownHostException;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
@@ -43,7 +45,7 @@ public class Controller {
             System.out.println("Connecté avec : " + senderAddr + " : " + otherpseudo);
 
             try {
-                pseudos.addUser(otherpseudo,0);
+                pseudos.addUser(otherpseudo,senderAddr,0);
                 System.out.println("Création de l'utilisateur : " + otherpseudo);
             } catch (ContactAlreadyExists e) {
                 System.err.println(e.getMessage());
@@ -78,12 +80,16 @@ public class Controller {
                 String oldPseudo = parts[1];
                 String newPseudo = parts[2];
                 try {
-                    pseudos.changement_UserName(oldPseudo, newPseudo);
+                    InetAddress myIP = InetAddress.getLocalHost();
+                    pseudos.changement_UserName(oldPseudo,myIP, newPseudo);
                     activeUsers.remove(oldPseudo);
                     activeUsers.add(newPseudo);
                     System.out.println(oldPseudo + " a changé son pseudo en : " + newPseudo);
                 } catch (ContactAlreadyExists e) {
                     System.err.println(e.getMessage());
+                }
+                catch (UnknownHostException e){
+                    System.err.println("Erreur dans la récupération de l'IP lors du changement de pseudo");
                 }
             }
         }
@@ -100,7 +106,7 @@ public class Controller {
             }
 
             try {
-                pseudos.addUser(received,0);
+                pseudos.addUser(received,senderAddr,0);
                 activeUsers.add(received);
                 System.out.println("Créé : " + received);
 
@@ -111,8 +117,8 @@ public class Controller {
             } catch (ContactAlreadyExists e) {
                 System.err.println(e.getMessage());
             }
-            catch (Exception e) {
-                System.err.println(e.getMessage());
+            catch (IOException e) {
+                System.err.println("Problème pour l'envoie du serveur_connection_ok du handleContactDiscoveryMessage");
             }
         }
     }
@@ -146,7 +152,8 @@ public class Controller {
 
         //valide le name
         myPseudo = name;
-        contacts.addUser(myPseudo,0);
+        InetAddress myIP = InetAddress.getLocalHost();
+        contacts.addUser(myPseudo,myIP,0);
 
         // lance la vérification de présence toutes les 5 secondes
         startPresenceTimer();
@@ -170,7 +177,8 @@ public class Controller {
                     boolean listChanged = false;
                     for (String pseudo : contacts.getAllPseudos()) {
                         if (!pseudo.equals(myPseudo) && !activeUsers.contains(pseudo)) {
-                            contacts.removeUser(pseudo);
+                            InetAddress IP = Contact.getIP(pseudo);
+                            contacts.removeUser(pseudo,IP);
                             System.out.println("-----------------------------------------------------------------");
                             System.out.println("Déconnecté car pas de réponse : " + pseudo);
                             listChanged = true;
@@ -235,7 +243,8 @@ public class Controller {
         //new_pseudo libre
         try {
             UDPSender.sendBroadcast(PORT, "change_pseudo:" + myPseudo + ":" + new_pseudo);
-            pseudos.changement_UserName(myPseudo, new_pseudo);
+            InetAddress myIP = InetAddress.getLocalHost();
+            pseudos.changement_UserName(myPseudo, myIP,new_pseudo);
             myPseudo = new_pseudo;
             System.out.println("Pseudo changé avec succès en : " + myPseudo);
         } catch (ContactAlreadyExists e) {

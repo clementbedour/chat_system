@@ -1,11 +1,12 @@
 package chatsystem.contacts;
+import java.net.InetAddress;
 import java.util.*;
 
 public class ContactList {
 
     public interface Observer {
         void newContactAdded(Contact contact,int new_or_change);
-        default void contactRemoved(String pseudo) {}
+        default void contactRemoved(String pseudo, InetAddress IP) {}
     }
 
     //SINGLETON
@@ -28,17 +29,17 @@ public class ContactList {
     }
 
     //supp user pour deco
-    public synchronized void removeUser(String pseudo) {
+    public synchronized void removeUser(String pseudo, InetAddress IP) {
         if (pseudos.remove(pseudo)) {
             for (Observer obs : this.observers) {
-                obs.contactRemoved(pseudo);
+                obs.contactRemoved(pseudo,IP);
             }
         }
     }
 
     //if new_or_change = 0 alors new user
     //if new_or_change = 1 alors change pseudo user
-    public synchronized void addUser(String pseudo,int new_or_change) throws ContactAlreadyExists {
+    public synchronized void addUser(String pseudo,InetAddress IP ,int new_or_change) throws ContactAlreadyExists {
         // On vérifie d'abord si ce pseudo est déjà dans notre mémoire globale
         if (pseudos.contains(pseudo)) {
             throw new ContactAlreadyExists(pseudo);
@@ -47,7 +48,7 @@ public class ContactList {
         // Si tout est ok, on enregistre le pseudo
         pseudos.add(pseudo); // On l'ajoute à la liste globale pour bloquer les prochains
 
-        Contact contact = new Contact(pseudo);
+        Contact contact = new Contact(pseudo,IP);
         for (Observer obs : this.observers) {
             obs.newContactAdded(contact,new_or_change);
         }
@@ -61,12 +62,12 @@ public class ContactList {
         return new HashSet<>(this.pseudos);
     }
 
-    public synchronized void changement_UserName(String pseudo, String new_pseudo) throws ContactAlreadyExists {
+    public synchronized void changement_UserName(String pseudo, InetAddress IP,String new_pseudo) throws ContactAlreadyExists {
         if (hasUserName(new_pseudo)) {
             throw new ContactAlreadyExists("Le pseudo  est déjà utilisé" + new_pseudo);
         }
-        removeUser(pseudo);
-        addUser(new_pseudo,1);
+        removeUser(pseudo,IP);
+        addUser(new_pseudo,IP,1);
     }
 
     //juste pour les tests
