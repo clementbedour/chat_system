@@ -46,6 +46,12 @@ CONTACT :       CLEMENT
     Save liste des contacts en local
 
 
+ID :             CLEMENT
+   Faire un ID sur l'IP
+   Quand reconnection, faire un random sur les ID pour listes des contacts à jour
+   
+
+FAIT MAIS FAUT TESTS
 PSEUDO :        CLEMENT
     Changement du pseudo durant connexion
     Les autres sont informés en cas de cgt de pseudo
