@@ -2,7 +2,10 @@ package chatsystem.contacts;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
 
+import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class ContactListTests {
@@ -13,49 +16,52 @@ public class ContactListTests {
     }
 
     @Test
-    void contactListAddTest() throws ContactAlreadyExists {
+    void contactListAddTest() throws ContactAlreadyExists, UnknownHostException {
         ContactList contacts = ContactList.getInstance();
 
-        assert !contacts.hasUserName("Alice");
-        contacts.addUser("Alice",0);
-        assert contacts.hasUserName("Alice");
-        assert !contacts.hasUserName("Bob");
+        InetAddress aliceIP = InetAddress.getByAddress(new byte[]{127, 0, 0, 1});
+        InetAddress bobIP = InetAddress.getByAddress(new byte[]{127, 0, 0, 2});
 
-        assert !contacts.hasUserName("Bob");
-        contacts.addUser("Bob",0);
-        assert contacts.hasUserName("Bob");
-        assert contacts.hasUserName("Alice");
+        assertFalse(contacts.hasUserName("Alice"));
+        contacts.addUser("Alice", aliceIP, 0);
+        assertTrue(contacts.hasUserName("Alice"));
+        assertFalse(contacts.hasUserName("Bob"));
+
+        contacts.addUser("Bob", bobIP, 0);
+        assertTrue(contacts.hasUserName("Bob"));
+        assertTrue(contacts.hasUserName("Alice"));
     }
 
     @Test
-    void contactDuplicationTest() throws ContactAlreadyExists {
+    void contactDuplicationTest() throws ContactAlreadyExists, UnknownHostException {
         ContactList contacts = ContactList.getInstance();
+        InetAddress aliceIP = InetAddress.getByAddress(new byte[]{127, 0, 0, 1});
 
-        assert !contacts.hasUserName("Alice");
-        contacts.addUser("Alice",0);
-        assert contacts.hasUserName("Alice");
+        assertFalse(contacts.hasUserName("Alice"));
+        contacts.addUser("Alice", aliceIP, 0);
+        assertTrue(contacts.hasUserName("Alice"));
 
-        try {
-            contacts.addUser("Alice",0);
-            throw new RuntimeException("Expected ContactAlreadyExists exception");
-        } catch (ContactAlreadyExists e) {
-            // ok, expect a exception
-        }
-    }
-
-
-    @Test
-    void getAllPseudosTest() throws ContactAlreadyExists {
-        ContactList contacts = ContactList.getInstance();
-        contacts.addUser("Alice",0);
-        contacts.addUser("Bob",0);
-
-        assert contacts.getAllPseudos().size() == 2;
+        assertThrows(ContactAlreadyExists.class, () -> {
+            contacts.addUser("Alice", aliceIP, 0);
+        });
     }
 
     @Test
-    void observerNotificationTest() throws ContactAlreadyExists {
+    void getAllPseudosTest() throws ContactAlreadyExists, UnknownHostException {
         ContactList contacts = ContactList.getInstance();
+        InetAddress ip1 = InetAddress.getByAddress(new byte[]{127, 0, 0, 1});
+        InetAddress ip2 = InetAddress.getByAddress(new byte[]{127, 0, 0, 2});
+
+        contacts.addUser("Alice", ip1, 0);
+        contacts.addUser("Bob", ip2, 0);
+
+        assertEquals(2, contacts.getAllPseudos().size());
+    }
+
+    @Test
+    void observerNotificationTest() throws ContactAlreadyExists, UnknownHostException {
+        ContactList contacts = ContactList.getInstance();
+        InetAddress charlieIP = InetAddress.getByAddress(new byte[]{127, 0, 0, 3});
         AtomicBoolean notified = new AtomicBoolean(false);
 
         contacts.addObserver((contact, new_or_change) -> {
@@ -64,7 +70,7 @@ public class ContactListTests {
             }
         });
 
-        contacts.addUser("Charlie",0);
-        assert notified.get();
+        contacts.addUser("Charlie", charlieIP, 0);
+        assertTrue(notified.get());
     }
 }
